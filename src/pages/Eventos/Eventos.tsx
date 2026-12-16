@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Navbar from '../../components/Navbar/Navbar'
 import Footer from '../../components/Footer/Footer'
 import ReservationDrawer from '../../components/ReservationDrawer/ReservationDrawer'
@@ -6,6 +6,9 @@ import type { ReservationDrawerEvent } from '../../components/ReservationDrawer/
 import { useAdminEvents } from '../../admin/AdminEventsContext'
 import type { AdminEvent, EventStatus } from '../../admin/adminEventsTypes'
 import { getEventStatus } from '../../admin/adminEventsTypes'
+import type { EventGallery } from '../../admin/eventGallery'
+import EventGalleryCarousel from '../../components/EventGalleryCarousel/EventGalleryCarousel'
+import { fetchGalleries } from '../../admin/eventGalleryApi'
 import eventosAvatar1 from '../../assets/images/eventos-avatar-1.jpg'
 import eventosAvatar2 from '../../assets/images/eventos-avatar-2.jpg'
 import './Eventos.css'
@@ -36,6 +39,8 @@ function ClockIcon() {
     </svg>
   )
 }
+
+const VIVIDOS_PAGE = 6
 
 type Availability = 'disponible' | 'ultimas' | 'agotado'
 
@@ -70,6 +75,22 @@ function formatDateOnly(date: string | null): string {
   const parsed = new Date(`${date}T00:00:00`)
   const label = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).format(parsed)
   return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+function formatLongDate(date: string | null): string {
+  if (!date) return ''
+  return new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }).format(
+    new Date(`${date}T00:00:00`),
+  )
+}
+
+function CameraIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h1.6l1-1.5h3.8l1 1.5h1.6A1.5 1.5 0 0 1 14 5.5v6A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5v-6Z" strokeLinejoin="round" />
+      <circle cx="8" cy="8.3" r="2.3" />
+    </svg>
+  )
 }
 
 function formatTimeOnly(time: string | null): string {
@@ -112,6 +133,29 @@ function toDrawerEvent(event: AdminEvent, status: EventStatus): ReservationDrawe
 export default function Eventos() {
   const { events, pendingDeleteIds } = useAdminEvents()
   const [drawerEvent, setDrawerEvent] = useState<ReservationDrawerEvent | null>(null)
+  const [vividosVisible, setVividosVisible] = useState(VIVIDOS_PAGE)
+  const [galleries, setGalleries] = useState<Record<string, EventGallery>>({})
+  const [galleryEvent, setGalleryEvent] = useState<{ event: AdminEvent; gallery: EventGallery } | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    void fetchGalleries().then((next) => {
+      if (!cancelled) setGalleries(next)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const vividos = useMemo(
+    () =>
+      events
+        .filter((event) => !pendingDeleteIds.includes(event.id) && getEventStatus(event) === 'finalizado')
+        .map((event) => ({ event, gallery: galleries[event.id] }))
+        .filter(({ gallery }) => gallery?.published && gallery.photos.length > 0)
+        .sort((a, b) => (b.event.date ?? '').localeCompare(a.event.date ?? '')),
+    [events, pendingDeleteIds, galleries],
+  )
 
   // Mirrors the admin's own getEventStatus precedence — a borrador never
   // reaches this page because it's always unpublished; "programados" and
@@ -263,6 +307,54 @@ export default function Eventos() {
           </div>
         </section>
 
+        {vividos.length > 0 && (
+          <section className="eventos-vividos">
+            <div className="section-heading">
+              <h2>Lo que vivimos</h2>
+              <p className="eventos-vividos__lead">Revive los encuentros que ya hicimos realidad junto a nuestra comunidad.</p>
+            </div>
+
+            <div className="eventos-vividos__list">
+              {vividos.slice(0, vividosVisible).map(({ event, gallery }) => (
+                <article className="vivido-card" key={event.id}>
+                  <div className="vivido-card__media">
+                    <img src={gallery.photos[0].url} alt="" loading="lazy" />
+                    <span className="vivido-card__count">
+                      <CameraIcon />
+                      {gallery.photos.length} fotos
+                    </span>
+                  </div>
+                  <div className="vivido-card__body">
+                    <p className="vivido-card__date">{formatLongDate(event.date)}</p>
+                    <h3>{event.title}</h3>
+                    <p className="vivido-card__place">
+                      <LocationIcon />
+                      {event.place}
+                    </p>
+                    <button
+                      type="button"
+                      className="vivido-card__cta"
+                      onClick={() => setGalleryEvent({ event, gallery })}
+                    >
+                      Ver galería
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {vividos.length > vividosVisible && (
+              <button
+                type="button"
+                className="btn btn--secondary eventos-vividos__more"
+                onClick={() => setVividosVisible((n) => n + VIVIDOS_PAGE)}
+              >
+                Ver más eventos
+              </button>
+            )}
+          </section>
+        )}
+
         <section className="eventos-upcoming">
           <div className="section-heading">
             <h2>Próximamente</h2>
@@ -323,6 +415,15 @@ export default function Eventos() {
 
       {drawerEvent && (
         <ReservationDrawer key={drawerEvent.title} event={drawerEvent} onClose={() => setDrawerEvent(null)} />
+      )}
+
+      {galleryEvent && (
+        <EventGalleryCarousel
+          title={galleryEvent.event.title}
+          subtitle={formatLongDate(galleryEvent.event.date)}
+          photos={galleryEvent.gallery.photos}
+          onClose={() => setGalleryEvent(null)}
+        />
       )}
     </>
   )

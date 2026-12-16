@@ -1,0 +1,317 @@
+.gallery-carousel {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  background: #1b1419;
+  color: #fff;
+}
+
+.gallery-carousel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 16px 12px;
+}
+
+.gallery-carousel__heading {
+  min-width: 0;
+}
+
+.gallery-carousel__subtitle {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-lavanda-comunidad);
+}
+
+.gallery-carousel__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+}
+
+.gallery-carousel__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+}
+
+.gallery-carousel__close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.gallery-carousel__close:focus-visible,
+.gallery-carousel__arrow:focus-visible,
+.gallery-carousel__thumb:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-lavanda-comunidad);
+}
+
+.gallery-carousel__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+}
+
+.gallery-carousel__track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.gallery-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery-carousel__slide {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 16px;
+  scroll-snap-align: center;
+  container-type: size;
+}
+
+.gallery-carousel__slide img {
+  display: block;
+  width: min(100cqw, 80cqh);
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  user-select: none;
+}
+
+.gallery-carousel__arrow {
+  display: none;
+}
+
+.gallery-carousel__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 20px;
+}
+
+.gallery-carousel__counter {
+  margin: 0;
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.5px;
+}
+
+.gallery-carousel__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(27, 20, 25, 0.78);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: gallery-hint-nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes gallery-hint-nudge {
+  0%,
+  100% {
+    transform: translateX(-50%);
+  }
+  50% {
+    transform: translateX(calc(-50% - 8px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-carousel__hint {
+    animation: none;
+  }
+}
+
+.gallery-carousel__nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.gallery-carousel__nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-violeta-esperanza);
+  cursor: pointer;
+}
+
+.gallery-carousel__nav-btn:disabled {
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.4);
+  cursor: default;
+}
+
+.gallery-carousel__nav-btn:focus-visible,
+.gallery-carousel__dot:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-lavanda-comunidad);
+}
+
+.gallery-carousel__dots {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* 8px visual dot inside a 24px touch target. */
+.gallery-carousel__dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.gallery-carousel__dot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.35);
+  transform: translate(-50%, -50%);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.gallery-carousel__dot--active::before {
+  width: 20px;
+  background: var(--color-amarillo-impulso);
+}
+
+.gallery-carousel__thumbs {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .gallery-carousel__header {
+    padding: 24px 32px 16px;
+  }
+
+  .gallery-carousel__title {
+    font-size: 22px;
+  }
+
+  .gallery-carousel__slide {
+    padding: 0 96px;
+  }
+
+  .gallery-carousel__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--color-violeta-esperanza);
+    box-shadow: var(--shadow-02);
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
+
+  .gallery-carousel__arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .gallery-carousel__arrow--prev {
+    left: 32px;
+  }
+
+  .gallery-carousel__arrow--next {
+    right: 32px;
+  }
+
+  .gallery-carousel__nav,
+  .gallery-carousel__hint {
+    display: none;
+  }
+
+  .gallery-carousel__thumbs {
+    display: flex;
+    gap: 8px;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 4px;
+    scrollbar-width: none;
+  }
+
+  .gallery-carousel__thumb {
+    flex: 0 0 auto;
+    width: 48px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm, 8px);
+    background: none;
+    opacity: 0.55;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .gallery-carousel__thumb img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .gallery-carousel__thumb--active {
+    border-color: var(--color-amarillo-impulso);
+    opacity: 1;
+  }
+
+  .gallery-carousel__thumb:hover {
+    opacity: 1;
+  }
+}

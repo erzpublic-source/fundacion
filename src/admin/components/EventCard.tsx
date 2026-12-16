@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { AdminEvent } from '../adminEventsTypes'
 import { STATUS_META, formatEventSchedule, formatPrice, getEventStatus } from '../adminEventsTypes'
+import { GALLERY_MAX_PHOTOS } from '../eventGallery'
 import './EventCard.css'
 
 function PlaceIcon() {
@@ -47,6 +48,16 @@ function StarIcon({ filled }: { filled: boolean }) {
   )
 }
 
+function GalleryIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <rect x="2" y="2.5" width="12" height="11" rx="2" />
+      <circle cx="5.8" cy="6" r="1.2" />
+      <path d="M2.5 12l3.5-3.5 2.5 2.5 2-2 3 3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 function TrashIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -57,11 +68,12 @@ function TrashIcon() {
 
 interface EventCardProps {
   event: AdminEvent
+  photoCount: number
   onToggleFeatured: (event: AdminEvent) => void
   onDelete: (event: AdminEvent) => void
 }
 
-export default function EventCard({ event, onToggleFeatured, onDelete }: EventCardProps) {
+export default function EventCard({ event, photoCount, onToggleFeatured, onDelete }: EventCardProps) {
   const status = getEventStatus(event)
   const statusMeta = STATUS_META[status]
   const occupancy = event.capacity > 0 ? Math.min(100, Math.round((event.reservedCount / event.capacity) * 100)) : 0
@@ -127,6 +139,29 @@ export default function EventCard({ event, onToggleFeatured, onDelete }: EventCa
               <UsersIcon />
             </Link>
             <span className="icon-action__tooltip">Ver reservas</span>
+          </span>
+        )}
+
+        {status === 'finalizado' ? (
+          <span className="icon-action">
+            <Link to={`/admin/eventos/${event.id}/galeria`} className="icon-action__btn" aria-label="Galería: lo que vivimos">
+              <GalleryIcon />
+            </Link>
+            <span className="icon-action__tooltip">
+              Galería · {photoCount}/{GALLERY_MAX_PHOTOS} fotos
+            </span>
+          </span>
+        ) : (
+          <span className="icon-action">
+            <button
+              type="button"
+              className="icon-action__btn icon-action__btn--locked"
+              aria-disabled="true"
+              aria-label="Galería disponible cuando el evento finalice"
+            >
+              <GalleryIcon />
+            </button>
+            <span className="icon-action__tooltip">Galería: se habilita cuando el evento finalice</span>
           </span>
         )}
 

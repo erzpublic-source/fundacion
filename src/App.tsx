@@ -20,6 +20,7 @@ import AdminNuevaContrasena from './admin/pages/NuevaContrasena'
 import GestionEventos from './admin/pages/GestionEventos'
 import EventForm from './admin/pages/EventForm'
 import EventoReservas from './admin/pages/EventoReservas'
+import EventoGaleria from './admin/pages/EventoGaleria'
 import Contactos from './admin/pages/Contactos'
 import Configuracion from './admin/pages/Configuracion'
 
@@ -112,6 +113,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <EventoReservas />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/eventos/:id/galeria"
+                element={
+                  <ProtectedRoute>
+                    <EventoGaleria />
                   </ProtectedRoute>
                 }
               />

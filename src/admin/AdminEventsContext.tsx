@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import type { AdminEvent, DiscountCode } from './adminEventsTypes'
+import { removeGalleryFiles } from './eventGalleryApi'
 
 export type EventInput = Omit<AdminEvent, 'id' | 'createdAt' | 'reservedCount'>
 
@@ -343,6 +344,7 @@ export function AdminEventsProvider({ children }: { children: ReactNode }) {
       setPendingDeleteIds((prev) => prev.filter((pendingId) => pendingId !== id))
       const imagePath = storagePathFromPublicUrl(imageUrl)
       if (imagePath) void supabase.storage.from('event-images').remove([imagePath])
+      void removeGalleryFiles(id).catch(() => {})
     },
     [events],
   )

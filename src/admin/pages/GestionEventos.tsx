@@ -7,6 +7,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import Toast from '../components/Toast'
 import UndoToast from '../components/UndoToast'
 import { useAdminEvents } from '../AdminEventsContext'
+import { fetchGalleries } from '../eventGalleryApi'
 import type { AdminEvent, EventStatus } from '../adminEventsTypes'
 import { STATUS_META, STATUS_ORDER, getEventStatus } from '../adminEventsTypes'
 import '../AdminShared.css'
@@ -56,6 +57,19 @@ export default function GestionEventos() {
   // instead of relying on the store to already hold the final state.
   const [pendingDeleteUndo, setPendingDeleteUndo] = useState<{ id: string; title: string } | null>(null)
   const pendingDeleteUndoIdRef = useRef<string | null>(null)
+
+  const [photoCounts, setPhotoCounts] = useState<Record<string, number>>({})
+
+  useEffect(() => {
+    let cancelled = false
+    void fetchGalleries().then((galleries) => {
+      if (cancelled) return
+      setPhotoCounts(Object.fromEntries(Object.entries(galleries).map(([id, g]) => [id, g.photos.length])))
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     pendingDeleteUndoIdRef.current = pendingDeleteUndo?.id ?? null
@@ -193,7 +207,13 @@ export default function GestionEventos() {
       {visibleEvents.length > 0 ? (
         <div className="gestion-eventos__grid">
           {visibleEvents.map((event) => (
-            <EventCard key={event.id} event={event} onToggleFeatured={setPendingFeature} onDelete={setPendingDelete} />
+            <EventCard
+              key={event.id}
+              event={event}
+              photoCount={photoCounts[event.id] ?? 0}
+              onToggleFeatured={setPendingFeature}
+              onDelete={setPendingDelete}
+            />
           ))}
         </div>
       ) : !hasAnyEvents ? (
@@ -217,7 +237,7 @@ export default function GestionEventos() {
         <ConfirmDialog
           tone="danger"
           title="¿Eliminar este evento?"
-          description={`"${pendingDelete.title}" se eliminará junto con su configuración, sus reservas y todos los comprobantes de pago asociados. Esta acción no se puede revertir.`}
+          description={`"${pendingDelete.title}" se eliminará junto con su configuración, sus reservas, todos los comprobantes de pago asociados y las fotos de su galería. Esta acción no se puede revertir.`}
           confirmLabel="Eliminar"
           loading={deleting === pendingDelete.id}
           onConfirm={handleConfirmDelete}
