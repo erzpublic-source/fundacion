@@ -264,6 +264,158 @@
   font-size: 15px;
 }
 
+/* ---------- Lo que vivimos ---------- */
+.eventos-vividos {
+  padding: 64px 0;
+  background: #fafaf8;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.eventos-vividos .section-heading {
+  padding: 0 16px;
+}
+
+.eventos-vividos__lead {
+  margin: 0;
+  color: #4b5563;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.eventos-vividos__list {
+  display: flex;
+  gap: 16px;
+  padding: 4px 16px 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 16px;
+  scrollbar-width: none;
+}
+
+.eventos-vividos__list::-webkit-scrollbar {
+  display: none;
+}
+
+.vivido-card {
+  position: relative;
+  flex: 0 0 78%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-01);
+  scroll-snap-align: start;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.vivido-card__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: #f0e9f2;
+  overflow: hidden;
+}
+
+.vivido-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.vivido-card__count {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(34, 25, 32, 0.72);
+  color: #fff;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+}
+
+.vivido-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px 18px 18px;
+}
+
+.vivido-card__date {
+  margin: 0;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-violeta-esperanza);
+}
+
+.vivido-card__body h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+  color: #221920;
+}
+
+.vivido-card__place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.vivido-card__place svg {
+  flex-shrink: 0;
+  color: var(--color-azul-confianza);
+}
+
+.vivido-card__cta {
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-family);
+  font-size: 15px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-violeta-esperanza);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* The whole card opens the gallery; the button carries the accessible name. */
+.vivido-card__cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.vivido-card:has(.vivido-card__cta:focus-visible) {
+  box-shadow: 0 0 0 3px var(--color-lavanda-comunidad);
+}
+
+.vivido-card__cta:focus-visible {
+  outline: none;
+}
+
+.eventos-vividos__more {
+  align-self: center;
+  height: 44px;
+  padding: 0 24px;
+  font-size: 15px;
+}
+
 /* ---------- Upcoming events ---------- */
 .eventos-upcoming {
   padding: 64px 16px;
@@ -538,6 +690,43 @@
   .eventos-actuales:has(.eventos-actuales__list--grid) .section-heading,
   .eventos-actuales:has(.eventos-actuales__list--grid) .eventos-actuales__lead {
     max-width: var(--grid-max-width);
+  }
+
+  .eventos-vividos {
+    padding: 88px 72px;
+  }
+
+  .eventos-vividos .section-heading {
+    padding: 0;
+  }
+
+  .eventos-vividos .section-heading,
+  .eventos-vividos__list {
+    width: 100%;
+    max-width: var(--grid-max-width);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .eventos-vividos__lead {
+    text-align: center;
+  }
+
+  .eventos-vividos__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .vivido-card:hover {
+    box-shadow: var(--shadow-02);
+    transform: translateY(-2px);
+  }
+
+  .vivido-card:hover .vivido-card__media img {
+    transform: scale(1.03);
   }
 
   .eventos-upcoming {

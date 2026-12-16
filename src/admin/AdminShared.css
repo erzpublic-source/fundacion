@@ -158,6 +158,13 @@
   color: #201a1e;
 }
 
+.icon-action__btn--locked,
+.icon-action__btn--locked:hover {
+  background: var(--color-bg-disabled);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
 .icon-action__tooltip {
   position: absolute;
   bottom: calc(100% + 8px);
