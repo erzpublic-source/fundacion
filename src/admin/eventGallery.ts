@@ -14,7 +14,7 @@ export interface EventGallery {
 
 export const EMPTY_GALLERY: EventGallery = { published: false, consentAt: null, photos: [] }
 
-export const GALLERY_MAX_PHOTOS = 7
+export const GALLERY_MAX_PHOTOS = 3
 export const GALLERY_MIN_WIDTH = 1080
 export const GALLERY_MIN_HEIGHT = 1350
 // Input limit only: every photo is re-encoded to 1080×1350 WebP before upload.
