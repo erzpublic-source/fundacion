@@ -1,5 +1,5 @@
 -- "Lo que vivimos": galería de fotos de un evento ya finalizado.
--- Máximo 7 fotos por evento; las fotos llegan ya optimizadas (WebP
+-- Máximo de fotos por evento: ver 012 (hoy 3); las fotos llegan ya optimizadas (WebP
 -- 1080×1350) desde el admin. Pega este script en Supabase → SQL Editor →
 -- New query → Run. Seguro de ejecutar más de una vez.
 
